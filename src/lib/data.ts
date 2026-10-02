@@ -111,6 +111,9 @@ export interface Product {
   colorImages?: Partial<Record<string, string>>;
   specs?: string;
   isNew: boolean;
+  price?: number | null;
+  stockQuantity?: number | null;
+  minOrderQuantity?: number;
 }
 
 export const products: Product[] = [
@@ -159,9 +162,9 @@ export const colorHex: Record<string, string> = {
   "نبيتي": "#6b2233",
 };
 
-export const productWaLink = (p: Product) =>
+export const productWaLink = (p: Product, quantity: number = 1, color: string = "") =>
   waLink(
-    `السلام عليكم، أرغب في الاستفسار عن طلب جملة للمنتج: ${p.name} (كود ${p.code.toLowerCase()}) - قسم ${p.category}. من JOJO Store`,
+    `السلام عليكم، أرغب في طلب جملة من JOJO Store\nالمنتج: ${p.name}\nالكود: ${p.code}\nالقسم: ${p.category}\nاللون: ${color || "غير محدد"}\nالكمية المطلوبة: ${quantity} قطعة${p.price != null ? `\nسعر القطعة: ${p.price} جنيه\nالإجمالي التقريبي: ${(p.price * quantity).toFixed(2)} جنيه` : "\nالسعر: يرجى التأكيد"}`,
   );
 
 export const categoryWaLink = (name: string) =>

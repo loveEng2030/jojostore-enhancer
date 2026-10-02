@@ -8,6 +8,7 @@ import { SocialLinks } from "@/components/site/SocialLinks";
 
 const links: { to: string; key: TKey }[] = [
   { to: "/catalog", key: "nav.catalog" },
+  { to: "/magazine", key: "nav.magazine" },
   { to: "/merchants", key: "nav.egypt" },
   { to: "/b2b", key: "nav.b2b" },
 

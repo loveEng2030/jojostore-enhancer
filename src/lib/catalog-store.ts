@@ -44,11 +44,12 @@ export async function fetchCatalog(): Promise<CatalogProduct[]> {
     colors: r.colors ?? [],
     sizes: r.sizes ?? [],
     image: r.image_url,
-    colorImages: (r.color_images ?? undefined) as
-      | Partial<Record<string, string>>
-      | undefined,
-    specs: r.specs ?? undefined,
+    ...(r.color_images ? { colorImages: r.color_images as Partial<Record<string, string>> } : {}),
+    ...(r.specs ? { specs: r.specs } : {}),
     isNew: r.is_new,
+    price: r.price,
+    stockQuantity: r.stock_quantity,
+    minOrderQuantity: r.min_order_quantity,
   }));
 
   return [...added, ...staticProducts].filter((p) => !hiddenCodes.has(p.code));
