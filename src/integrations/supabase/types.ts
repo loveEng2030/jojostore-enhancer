@@ -29,6 +29,42 @@ export type Database = {
         }
         Relationships: []
       }
+      magazine_posts: {
+        Row: {
+          created_at: string
+          description_ar: string
+          description_en: string
+          id: string
+          image_url: string
+          published: boolean
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description_ar?: string
+          description_en?: string
+          id?: string
+          image_url: string
+          published?: boolean
+          title_ar: string
+          title_en?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description_ar?: string
+          description_en?: string
+          id?: string
+          image_url?: string
+          published?: boolean
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       merchant_requests: {
         Row: {
           business_type: string
@@ -75,38 +111,53 @@ export type Database = {
         Row: {
           category_id: string
           code: string
+          color_images: Json
           colors: string[]
           created_at: string
           id: string
           image_url: string
           is_new: boolean
+          min_order_quantity: number
           name: string
           name_en: string
+          price: number | null
           sizes: string[]
+          specs: string | null
+          stock_quantity: number | null
         }
         Insert: {
           category_id?: string
           code: string
+          color_images?: Json
           colors?: string[]
           created_at?: string
           id?: string
           image_url: string
           is_new?: boolean
+          min_order_quantity?: number
           name: string
           name_en?: string
+          price?: number | null
           sizes?: string[]
+          specs?: string | null
+          stock_quantity?: number | null
         }
         Update: {
           category_id?: string
           code?: string
+          color_images?: Json
           colors?: string[]
           created_at?: string
           id?: string
           image_url?: string
           is_new?: boolean
+          min_order_quantity?: number
           name?: string
           name_en?: string
+          price?: number | null
           sizes?: string[]
+          specs?: string | null
+          stock_quantity?: number | null
         }
         Relationships: []
       }

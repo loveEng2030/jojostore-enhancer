@@ -19,6 +19,7 @@ const dict = {
 
   "nav.home": ["الرئيسية", "Home"],
   "nav.catalog": ["الكتالوج", "Catalog"],
+  "nav.magazine": ["مجلة جوجو", "JOJO Magazine"],
   "nav.b2b": ["تصدير خارجي", "Export"],
   "nav.egypt": ["تجار مصر", "Egypt Merchants"],
 
@@ -38,6 +39,14 @@ const dict = {
   ],
   "common.orderNow": ["تواصل للطلب", "Contact to order"],
   "common.available": ["متاح", "Available"],
+  "product.price": ["سعر القطعة", "Unit price"],
+  "product.askPrice": ["السعر عند الطلب", "Ask for price"],
+  "product.stock": ["المتاح", "In stock"],
+  "product.minOrder": ["الحد الأدنى", "Minimum order"],
+  "product.quantity": ["الكمية المطلوبة", "Order quantity"],
+  "product.outOfStock": ["نفدت الكمية", "Out of stock"],
+  "product.contactStock": ["تأكد من التوفر", "Check availability"],
+  "product.pieces": ["قطعة", "pieces"],
   "common.new": ["جديد", "New"],
   "common.viewImage": ["عرض الصورة كاملة", "View full image"],
   "common.openMap": ["افتح الخريطة على جوجل", "Open in Google Maps"],
