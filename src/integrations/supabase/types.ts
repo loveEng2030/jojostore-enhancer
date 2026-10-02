@@ -111,6 +111,7 @@ export type Database = {
         Row: {
           category_id: string
           code: string
+          color_images: Json
           colors: string[]
           created_at: string
           id: string
@@ -121,11 +122,13 @@ export type Database = {
           name_en: string
           price: number | null
           sizes: string[]
+          specs: string | null
           stock_quantity: number | null
         }
         Insert: {
           category_id?: string
           code: string
+          color_images?: Json
           colors?: string[]
           created_at?: string
           id?: string
@@ -136,11 +139,13 @@ export type Database = {
           name_en?: string
           price?: number | null
           sizes?: string[]
+          specs?: string | null
           stock_quantity?: number | null
         }
         Update: {
           category_id?: string
           code?: string
+          color_images?: Json
           colors?: string[]
           created_at?: string
           id?: string
@@ -151,6 +156,7 @@ export type Database = {
           name_en?: string
           price?: number | null
           sizes?: string[]
+          specs?: string | null
           stock_quantity?: number | null
         }
         Relationships: []
