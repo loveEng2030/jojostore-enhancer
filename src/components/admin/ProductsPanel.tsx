@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { allColors, colorHex, products as staticProducts } from "@/lib/data";
 import { useTaxonomy } from "@/lib/site-content";
@@ -27,6 +27,10 @@ export function ProductsPanel() {
   const [isNew, setIsNew] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [colorFiles, setColorFiles] = useState<Record<string, File>>({});
+  const [price, setPrice] = useState("");
+  const [stock, setStock] = useState("");
+  const [minOrder, setMinOrder] = useState("1");
+  const [editing, setEditing] = useState<CatalogProduct | null>(null);
 
   const uploadImage = async (f: File) => {
     const ext = f.name.split(".").pop() ?? "jpg";
@@ -51,22 +55,35 @@ export function ProductsPanel() {
     void reload();
   }, []);
 
-  const addProduct = async (e: React.FormEvent) => {
+  const resetForm = () => {
+    setCode(""); setName(""); setNameEn(""); setColors([]); setSizes(""); setSpecs("");
+    setFile(null); setColorFiles({}); setPrice(""); setStock(""); setMinOrder("1"); setEditing(null);
+  };
+
+  const startEdit = (p: CatalogProduct) => {
+    setEditing(p); setCode(p.code); setName(p.name); setNameEn(p.nameEn); setCategoryId(p.categoryId);
+    setColors(p.colors); setSizes(p.sizes.join(", ")); setSpecs(p.specs ?? ""); setIsNew(p.isNew);
+    setPrice(p.price?.toString() ?? ""); setStock(p.stockQuantity?.toString() ?? "");
+    setMinOrder((p.minOrderQuantity ?? 1).toString()); setFile(null); setColorFiles({});
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const saveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !code.trim() || !name.trim()) {
+    if ((!editing && !file) || !code.trim() || !name.trim()) {
       setMessage("املأ الكود والاسم واختر صورة");
       return;
     }
     setBusy(true);
     setMessage("");
     try {
-      const url = await uploadImage(file);
+      const url = file ? await uploadImage(file) : editing?.image ?? "";
       const colorImages: Record<string, string> = {};
       for (const c of colors) {
         const f = colorFiles[c];
-        colorImages[c] = f ? await uploadImage(f) : url;
+        colorImages[c] = f ? await uploadImage(f) : editing?.colorImages?.[c] ?? url;
       }
-      const { error: insErr } = await supabase.from("products").insert({
+      const productPayload = {
         code: code.trim(),
         name: name.trim(),
         name_en: nameEn.trim() || name.trim(),
@@ -80,17 +97,22 @@ export function ProductsPanel() {
         color_images: colorImages,
         specs: specs.trim() || null,
         is_new: isNew,
-      });
-      if (insErr) throw insErr;
-      setCode("");
-      setName("");
-      setNameEn("");
-      setColors([]);
-      setSizes("");
-      setSpecs("");
-      setFile(null);
-      setColorFiles({});
-      setMessage("تمت إضافة المنتج");
+        price: price === "" ? null : Number(price),
+        stock_quantity: stock === "" ? null : Number(stock),
+        min_order_quantity: Math.max(1, Number(minOrder) || 1),
+      };
+      if (editing?.dbId) {
+        const { error } = await supabase.from("products").update(productPayload).eq("id", editing.dbId);
+        if (error) throw error;
+      } else if (!editing) {
+        const { error } = await supabase.from("products").insert(productPayload);
+        if (error) throw error;
+      }
+      const commerce = { product_code: code.trim(), price: price === "" ? null : Number(price), stock_quantity: stock === "" ? null : Number(stock), min_order_quantity: Math.max(1, Number(minOrder) || 1) };
+      const { error: commerceError } = await supabase.from("product_commerce").upsert(commerce);
+      if (commerceError) throw commerceError;
+      resetForm();
+      setMessage(editing ? "تم تعديل المنتج" : "تمت إضافة المنتج");
       await reload();
     } catch {
       setMessage("حصلت مشكلة أثناء الإضافة، جرّب تاني");
@@ -116,17 +138,21 @@ export function ProductsPanel() {
   return (
     <div>
       <form
-        onSubmit={addProduct}
+        onSubmit={saveProduct}
         className="space-y-4 rounded-3xl bg-card p-6 ring-1 ring-border"
       >
-        <h2 className="font-heading text-xl font-bold">إضافة منتج جديد</h2>
+        <div className="flex items-center justify-between"><h2 className="font-heading text-xl font-bold">{editing ? `تعديل ${editing.name}` : "إضافة منتج جديد"}</h2>{editing && <button type="button" onClick={resetForm} className="rounded-full p-2 hover:bg-muted" aria-label="إلغاء التعديل"><X className="h-4 w-4" /></button>}</div>
         <div className="grid gap-3 md:grid-cols-2">
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}
+            disabled={Boolean(editing)}
             placeholder="الكود مثال W-120"
-            className="rounded-2xl border border-border bg-background px-4 py-3 text-sm"
+            className="rounded-2xl border border-border bg-background px-4 py-3 text-sm disabled:opacity-60"
           />
+          <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="سعر القطعة بالجنيه" className="rounded-2xl border border-border bg-background px-4 py-3 text-sm" />
+          <input type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="الكمية المتاحة" className="rounded-2xl border border-border bg-background px-4 py-3 text-sm" />
+          <input type="number" min="1" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} placeholder="الحد الأدنى للطلب" className="rounded-2xl border border-border bg-background px-4 py-3 text-sm" />
           <select
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
@@ -260,7 +286,7 @@ export function ProductsPanel() {
           ) : (
             <Plus className="h-4 w-4" />
           )}{" "}
-          إضافة المنتج
+          {editing ? "حفظ التعديلات" : "إضافة المنتج"}
         </button>
       </form>
 
@@ -284,7 +310,9 @@ export function ProductsPanel() {
               <p className="text-xs text-muted-foreground" dir="ltr">
                 {p.code}
               </p>
+              <p className="mt-1 text-xs font-bold text-primary">{p.price == null ? "السعر غير محدد" : `${p.price} ج.م`} · {p.stockQuantity == null ? "المخزون غير محدد" : `${p.stockQuantity} قطعة`}</p>
             </div>
+            <button type="button" onClick={() => startEdit(p)} disabled={busy} className="rounded-full p-2 hover:bg-muted" aria-label="تعديل"><Pencil className="h-4 w-4" /></button>
             <button
               type="button"
               onClick={() => remove(p)}

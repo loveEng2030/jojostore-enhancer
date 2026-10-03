@@ -107,6 +107,30 @@ export type Database = {
         }
         Relationships: []
       }
+      product_commerce: {
+        Row: {
+          min_order_quantity: number
+          price: number | null
+          product_code: string
+          stock_quantity: number | null
+          updated_at: string
+        }
+        Insert: {
+          min_order_quantity?: number
+          price?: number | null
+          product_code: string
+          stock_quantity?: number | null
+          updated_at?: string
+        }
+        Update: {
+          min_order_quantity?: number
+          price?: number | null
+          product_code?: string
+          stock_quantity?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string
