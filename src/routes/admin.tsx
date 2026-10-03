@@ -8,6 +8,7 @@ import { TaxonomyPanel } from "@/components/admin/TaxonomyPanel";
 import { ProductsPanel } from "@/components/admin/ProductsPanel";
 import { SocialPanel } from "@/components/admin/SocialPanel";
 import { RequestsPanel } from "@/components/admin/RequestsPanel";
+import { MagazinePanel } from "@/components/admin/MagazinePanel";
 
 
 export const Route = createFileRoute("/admin")({
@@ -129,6 +130,7 @@ function LoginCard({ onDone }: { onDone: () => Promise<void> }) {
 type Tab =
   | "requests"
   | "products"
+  | "magazine"
   | "texts"
   | "images"
   | "taxonomy"
@@ -137,6 +139,7 @@ type Tab =
 const tabs: { id: Tab; label: string }[] = [
   { id: "requests", label: "طلبات التجار" },
   { id: "products", label: "المنتجات" },
+  { id: "magazine", label: "مجلة جوجو" },
   { id: "texts", label: "نصوص الموقع" },
   { id: "images", label: "صور الموقع" },
   { id: "taxonomy", label: "الأقسام والتصنيفات" },
@@ -184,6 +187,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => Promise<void> }) {
 
       <div className="mt-8">
         {tab === "products" && <ProductsPanel />}
+        {tab === "magazine" && <MagazinePanel />}
         {tab === "texts" && <TextsPanel />}
         {tab === "images" && <ImagesPanel />}
         {tab === "taxonomy" && <TaxonomyPanel />}
