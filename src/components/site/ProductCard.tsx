@@ -120,7 +120,7 @@ export function ProductCard({ product }: { product: Product }) {
           <label htmlFor={`qty-${product.code}`} className="text-xs font-bold">{t("product.quantity")}</label>
           <div className="flex h-9 items-center rounded-md border border-border">
             <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="تقليل الكمية" onClick={() => setQuantity(Math.max(min, safeQuantity - 1))} disabled={safeQuantity <= min}><Minus className="h-4 w-4" /></Button>
-            <input id={`qty-${product.code}`} type="number" min={min} max={stock ?? undefined} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} onBlur={() => setQuantity(unavailable ? min : safeQuantity)} className="w-12 bg-transparent text-center text-sm outline-none" aria-label={t("product.quantity")} />
+            <input id={`qty-${product.code}`} type="number" min={min} max={stock ?? undefined} value={quantity} onChange={(e) => { const next = Number(e.target.value); setQuantity(Number.isFinite(next) ? next : min); }} onBlur={() => setQuantity(unavailable ? min : safeQuantity)} className="w-12 bg-transparent text-center text-sm outline-none" aria-label={t("product.quantity")} />
             <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="زيادة الكمية" onClick={() => setQuantity(safeQuantity + 1)} disabled={stock != null && safeQuantity >= stock}><Plus className="h-4 w-4" /></Button>
           </div>
         </div>}

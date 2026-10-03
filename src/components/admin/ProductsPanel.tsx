@@ -146,8 +146,9 @@ export function ProductsPanel() {
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}
+            disabled={Boolean(editing)}
             placeholder="الكود مثال W-120"
-            className="rounded-2xl border border-border bg-background px-4 py-3 text-sm"
+            className="rounded-2xl border border-border bg-background px-4 py-3 text-sm disabled:opacity-60"
           />
           <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="سعر القطعة بالجنيه" className="rounded-2xl border border-border bg-background px-4 py-3 text-sm" />
           <input type="number" min="0" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="الكمية المتاحة" className="rounded-2xl border border-border bg-background px-4 py-3 text-sm" />
