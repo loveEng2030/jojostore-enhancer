@@ -16,6 +16,7 @@ import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as CatalogAdminRouteImport } from './routes/catalog-admin'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as MagazineRouteImport } from './routes/magazine'
 import { Route as MerchantsRouteImport } from './routes/merchants'
 import { Route as StoryRouteImport } from './routes/story'
 
@@ -54,6 +55,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MagazineRoute = MagazineRouteImport.update({
+  id: '/magazine',
+  path: '/magazine',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MerchantsRoute = MerchantsRouteImport.update({
   id: '/merchants',
   path: '/merchants',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/catalog-admin': typeof CatalogAdminRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/magazine': typeof MagazineRoute
   '/merchants': typeof MerchantsRoute
   '/story': typeof StoryRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/catalog-admin': typeof CatalogAdminRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/magazine': typeof MagazineRoute
   '/merchants': typeof MerchantsRoute
   '/story': typeof StoryRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/catalog-admin': typeof CatalogAdminRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/magazine': typeof MagazineRoute
   '/merchants': typeof MerchantsRoute
   '/story': typeof StoryRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/catalog-admin'
     | '/contact'
     | '/faq'
+    | '/magazine'
     | '/merchants'
     | '/story'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/catalog-admin'
     | '/contact'
     | '/faq'
+    | '/magazine'
     | '/merchants'
     | '/story'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/catalog-admin'
     | '/contact'
     | '/faq'
+    | '/magazine'
     | '/merchants'
     | '/story'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   CatalogAdminRoute: typeof CatalogAdminRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  MagazineRoute: typeof MagazineRoute
   MerchantsRoute: typeof MerchantsRoute
   StoryRoute: typeof StoryRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/magazine': {
+      id: '/magazine'
+      path: '/magazine'
+      fullPath: '/magazine'
+      preLoaderRoute: typeof MagazineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/merchants': {
       id: '/merchants'
       path: '/merchants'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogAdminRoute: CatalogAdminRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  MagazineRoute: MagazineRoute,
   MerchantsRoute: MerchantsRoute,
   StoryRoute: StoryRoute,
 }
