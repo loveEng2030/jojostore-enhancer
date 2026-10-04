@@ -4,6 +4,7 @@ import heroVideo from "@/assets/hero-video.mp4";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { ProductCard } from "@/components/site/ProductCard";
 import { newProducts, WA_B2B, WA_CATALOG } from "@/lib/data";
+import { fetchCatalog, type CatalogProduct } from "@/lib/catalog-store";
 import { useState } from "react";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useSiteContent } from "@/lib/site-content";
