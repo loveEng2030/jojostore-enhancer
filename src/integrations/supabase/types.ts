@@ -29,42 +29,159 @@ export type Database = {
         }
         Relationships: []
       }
+      magazine_posts: {
+        Row: {
+          created_at: string
+          description_ar: string
+          description_en: string
+          id: string
+          image_url: string
+          published: boolean
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description_ar?: string
+          description_en?: string
+          id?: string
+          image_url: string
+          published?: boolean
+          title_ar: string
+          title_en?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description_ar?: string
+          description_en?: string
+          id?: string
+          image_url?: string
+          published?: boolean
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      merchant_requests: {
+        Row: {
+          business_type: string
+          created_at: string
+          full_name: string
+          governorate: string
+          id: string
+          interests: string
+          monthly_volume: string
+          notes: string
+          phone: string
+          store_name: string
+          updated_at: string
+        }
+        Insert: {
+          business_type?: string
+          created_at?: string
+          full_name: string
+          governorate?: string
+          id?: string
+          interests?: string
+          monthly_volume?: string
+          notes?: string
+          phone: string
+          store_name?: string
+          updated_at?: string
+        }
+        Update: {
+          business_type?: string
+          created_at?: string
+          full_name?: string
+          governorate?: string
+          id?: string
+          interests?: string
+          monthly_volume?: string
+          notes?: string
+          phone?: string
+          store_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_commerce: {
+        Row: {
+          min_order_quantity: number
+          price: number | null
+          product_code: string
+          stock_quantity: number | null
+          updated_at: string
+        }
+        Insert: {
+          min_order_quantity?: number
+          price?: number | null
+          product_code: string
+          stock_quantity?: number | null
+          updated_at?: string
+        }
+        Update: {
+          min_order_quantity?: number
+          price?: number | null
+          product_code?: string
+          stock_quantity?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string
           code: string
+          color_images: Json
           colors: string[]
           created_at: string
           id: string
           image_url: string
           is_new: boolean
+          min_order_quantity: number
           name: string
           name_en: string
+          price: number | null
           sizes: string[]
+          specs: string | null
+          stock_quantity: number | null
         }
         Insert: {
           category_id?: string
           code: string
+          color_images?: Json
           colors?: string[]
           created_at?: string
           id?: string
           image_url: string
           is_new?: boolean
+          min_order_quantity?: number
           name: string
           name_en?: string
+          price?: number | null
           sizes?: string[]
+          specs?: string | null
+          stock_quantity?: number | null
         }
         Update: {
           category_id?: string
           code?: string
+          color_images?: Json
           colors?: string[]
           created_at?: string
           id?: string
           image_url?: string
           is_new?: boolean
+          min_order_quantity?: number
           name?: string
           name_en?: string
+          price?: number | null
           sizes?: string[]
+          specs?: string | null
+          stock_quantity?: number | null
         }
         Relationships: []
       }
@@ -196,13 +313,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "user"
