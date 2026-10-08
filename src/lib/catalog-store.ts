@@ -24,13 +24,12 @@ export async function fetchCatalog(): Promise<CatalogProduct[]> {
   const { data: sessionData } = await supabase.auth.getSession();
   const isSignedIn = Boolean(sessionData.session);
 
-  const [{ data: rows }, hiddenRes, commerceRes] = await Promise.all([
+  const [{ data: rows }, hiddenRes] = await Promise.all([
     supabase.from("products").select("*").order("created_at", { ascending: false }),
     // hidden_products is admin-only; anonymous visitors simply get no rows.
     isSignedIn
       ? supabase.from("hidden_products").select("code")
       : Promise.resolve({ data: [] as { code: string }[] }),
-    supabase.from("product_commerce").select("*"),
   ]);
 
   const hiddenCodes = new Set((hiddenRes.data ?? []).map((h) => h.code));
@@ -45,21 +44,10 @@ export async function fetchCatalog(): Promise<CatalogProduct[]> {
     colors: r.colors ?? [],
     sizes: r.sizes ?? [],
     image: r.image_url,
-    ...(r.color_images ? { colorImages: r.color_images as Partial<Record<string, string>> } : {}),
-    ...(r.specs ? { specs: r.specs } : {}),
     isNew: r.is_new,
-    price: r.price,
-    stockQuantity: r.stock_quantity,
-    minOrderQuantity: r.min_order_quantity,
   }));
 
-  const commerce = new Map((commerceRes.data ?? []).map((row) => [row.product_code, row]));
-  return [...added, ...staticProducts]
-    .filter((p) => !hiddenCodes.has(p.code))
-    .map((p) => {
-      const sale = commerce.get(p.code);
-      return sale ? { ...p, price: sale.price, stockQuantity: sale.stock_quantity, minOrderQuantity: sale.min_order_quantity } : p;
-    });
+  return [...added, ...staticProducts].filter((p) => !hiddenCodes.has(p.code));
 }
 
 export async function fetchHiddenCodes(): Promise<string[]> {
