@@ -1,18 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/site/ProductCard";
-import {
-  allColors,
-  categories,
-  sections,
-  colorHex,
-  products,
-  WA_CATALOG_FULL,
-} from "@/lib/data";
+import { allColors, colorHex, products, WA_CATALOG_FULL } from "@/lib/data";
 import { fetchCatalog, type CatalogProduct } from "@/lib/catalog-store";
-
 import { useI18n } from "@/lib/i18n";
-
+import { useTaxonomy } from "@/lib/site-content";
 
 export const Route = createFileRoute("/catalog")({
   head: () => ({
@@ -37,7 +29,8 @@ export const Route = createFileRoute("/catalog")({
 
 function CatalogPage() {
   const { t, tx, tColor } = useI18n();
-  const [cat, setCat] = useState<string>("all");
+  const { sections, categories } = useTaxonomy();
+  const [filter, setFilter] = useState<string>("all");
   const [color, setColor] = useState<string>("all");
   const [q, setQ] = useState("");
   const [newOnly, setNewOnly] = useState(false);
@@ -45,7 +38,7 @@ function CatalogPage() {
 
   useEffect(() => {
     let alive = true;
-    fetchCatalog()
+    fetchCatalog({ sections, categories })
       .then((rows) => {
         if (alive) setAll(rows);
       })
@@ -53,20 +46,28 @@ function CatalogPage() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [sections, categories]);
 
   const query = q.trim().toLowerCase();
-  const list = all.filter(
-    (p) =>
-      (cat === "all" || p.categoryId === cat) &&
+  const list = all.filter((p) => {
+    const matchesTaxonomy =
+      filter === "all" ||
+      (filter.startsWith("section:") &&
+        categories.some(
+          (c) => c.sectionId === filter.slice("section:".length) && c.id === p.categoryId,
+        )) ||
+      (filter.startsWith("category:") && p.categoryId === filter.slice("category:".length));
+
+    return (
+      matchesTaxonomy &&
       (color === "all" || p.colors.includes(color)) &&
       (!newOnly || p.isNew) &&
       (query === "" ||
         p.name.toLowerCase().includes(query) ||
         p.nameEn.toLowerCase().includes(query) ||
-        p.code.toLowerCase().includes(query)),
-  );
-
+        p.code.toLowerCase().includes(query))
+    );
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-8 pt-32">
@@ -83,28 +84,47 @@ function CatalogPage() {
       <div className="mt-8 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => setCat("all")}
+          onClick={() => setFilter("all")}
           className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
-            cat === "all"
+            filter === "all"
               ? "bg-primary text-primary-foreground"
               : "border border-border bg-card text-foreground hover:bg-muted"
           }`}
         >
           {t("catalog.all")}
         </button>
+        {sections.map((s) => {
+          const value = `section:${s.id}`;
+          const sectionName = tx(s.name, s.nameEn).replace(/^قسم\s+/, "");
+          return (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setFilter(value)}
+              className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
+                filter === value
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-card text-foreground hover:bg-muted"
+              }`}
+            >
+              {sectionName}
+            </button>
+          );
+        })}
         {sections.flatMap((s) => {
           const secName = tx(s.name, s.nameEn).replace(/^قسم\s+/, "");
           return categories
             .filter((c) => c.sectionId === s.id)
             .map((c) => {
+              const value = `category:${c.id}`;
               const catName = tx(c.name, c.nameEn);
               return (
                 <button
-                  key={c.id}
+                  key={value}
                   type="button"
-                  onClick={() => setCat(c.id)}
+                  onClick={() => setFilter(value)}
                   className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
-                    cat === c.id
+                    filter === value
                       ? "bg-primary text-primary-foreground"
                       : "border border-border bg-card text-foreground hover:bg-muted"
                   }`}
@@ -170,7 +190,6 @@ function CatalogPage() {
       <p className="mt-5 text-xs text-muted-foreground">
         {list.length} {t("catalog.count")}
       </p>
-
 
       {list.length === 0 ? (
         <p className="mt-10 rounded-3xl bg-card p-10 text-center text-sm text-muted-foreground ring-1 ring-border">
