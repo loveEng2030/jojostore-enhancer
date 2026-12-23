@@ -1,12 +1,20 @@
 import { supabase } from "@/integrations/supabase/client";
 import { categories, products as staticProducts, sections, type Product } from "@/lib/data";
+import type { SiteCategory, SiteSection } from "@/lib/site-content";
 
 export type CatalogProduct = Product & { dbId?: string };
+type CatalogTaxonomy = {
+  sections: readonly Pick<SiteSection, "id" | "name" | "nameEn">[];
+  categories: readonly Pick<SiteCategory, "id" | "sectionId" | "name" | "nameEn">[];
+};
 
-export function categoryLabel(categoryId: string): string {
-  const c = categories.find((x) => x.id === categoryId);
+export function categoryLabel(
+  categoryId: string,
+  taxonomy: CatalogTaxonomy = { sections, categories },
+): string {
+  const c = taxonomy.categories.find((x) => x.id === categoryId);
   if (!c) return categoryId;
-  const s = sections.find((x) => x.id === c.sectionId);
+  const s = taxonomy.sections.find((x) => x.id === c.sectionId);
   return s ? `${s.name} - ${c.name}` : c.name;
 }
 
@@ -20,7 +28,7 @@ export async function signedImageUrl(path: string) {
   return data.signedUrl;
 }
 
-export async function fetchCatalog(): Promise<CatalogProduct[]> {
+export async function fetchCatalog(taxonomy?: CatalogTaxonomy): Promise<CatalogProduct[]> {
   const { data: sessionData } = await supabase.auth.getSession();
   const isSignedIn = Boolean(sessionData.session);
 
@@ -40,7 +48,7 @@ export async function fetchCatalog(): Promise<CatalogProduct[]> {
     name: r.name,
     nameEn: r.name_en || r.name,
     categoryId: r.category_id,
-    category: categoryLabel(r.category_id),
+    category: categoryLabel(r.category_id, taxonomy),
     colors: r.colors ?? [],
     sizes: r.sizes ?? [],
     image: r.image_url,

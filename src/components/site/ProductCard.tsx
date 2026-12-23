@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { BadgeCheck } from "lucide-react";
-import { categories, colorHex, productWaLink, type Product } from "@/lib/data";
+import { colorHex, productWaLink, type Product } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
+import { useTaxonomy } from "@/lib/site-content";
 import { Button } from "@/components/ui/button";
 import { ImageLightbox, ImageZoomHint } from "@/components/site/ImageLightbox";
 
 export function ProductCard({ product }: { product: Product }) {
   const { t, tx, tColor } = useI18n();
+  const { categories } = useTaxonomy();
   const cat = categories.find((c) => c.id === product.categoryId);
   const name = tx(product.name, product.nameEn);
   const [selectedColor, setSelectedColor] = useState(product.colors[0] ?? "");
