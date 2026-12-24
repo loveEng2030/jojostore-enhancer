@@ -4,7 +4,8 @@ import heroVideo from "@/assets/hero-video.mp4";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { ProductCard } from "@/components/site/ProductCard";
 import { newProducts, WA_B2B, WA_CATALOG } from "@/lib/data";
-import { useState } from "react";
+import { fetchCatalog, type CatalogProduct } from "@/lib/catalog-store";
+import { useEffect, useState } from "react";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { useSiteContent } from "@/lib/site-content";
 import { imageFallback } from "@/lib/site-assets";
@@ -54,6 +55,16 @@ function Home() {
   const img = (key: string) => images[key] ?? imageFallback(key);
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const [preview, setPreview] = useState<{ src: string; alt: string } | null>(null);
+  const [featured, setFeatured] = useState<CatalogProduct[]>(newProducts);
+  useEffect(() => {
+    let alive = true;
+    fetchCatalog().then((c) => {
+      if (alive) setFeatured(c.filter((p) => p.isNew));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   return (
     <div>
@@ -293,7 +304,7 @@ function Home() {
           linkLabel={t("common.browseCatalogFull")}
         />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {newProducts.slice(0, 6).map((p) => (
+          {featured.slice(0, 6).map((p) => (
             <ProductCard key={p.code} product={p} />
           ))}
         </div>
