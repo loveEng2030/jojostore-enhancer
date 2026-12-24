@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, Minus, Plus } from "lucide-react";
 import { colorHex, productWaLink, type Product } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { useTaxonomy } from "@/lib/site-content";
@@ -13,6 +13,11 @@ export function ProductCard({ product }: { product: Product }) {
   const name = tx(product.name, product.nameEn);
   const [selectedColor, setSelectedColor] = useState(product.colors[0] ?? "");
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const min = Math.max(1, product.minOrderQuantity ?? 1);
+  const stock = product.stockQuantity;
+  const unavailable = stock !== undefined && stock !== null && stock < min;
+  const [quantity, setQuantity] = useState(min);
+  const safeQuantity = Math.min(Math.max(quantity, min), stock ?? Infinity);
   const selectedImage = product.colorImages?.[selectedColor] ?? product.image;
 
   return (
@@ -82,6 +87,21 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
 
+        {product.specs && (
+          <ul className="space-y-1 rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+            {product.specs
+              .split("\n")
+              .map((l) => l.trim())
+              .filter(Boolean)
+              .map((l, i) => (
+                <li key={i} className="flex gap-1.5">
+                  <span className="text-primary">•</span>
+                  {l}
+                </li>
+              ))}
+          </ul>
+        )}
+
         <div className="flex flex-wrap gap-1.5">
           {product.sizes.map((s) => (
             <span
@@ -93,19 +113,22 @@ export function ProductCard({ product }: { product: Product }) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <a
-            href={productWaLink(product)}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t("common.orderNow")}
-          </a>
-          <span className="flex items-center gap-1 text-xs font-medium text-green-700">
-            <BadgeCheck className="h-4 w-4" />
-            {t("common.available")}
-          </span>
+        <div className="grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
+          <div><span className="block text-xs text-muted-foreground">{t("product.price")}</span><strong className="font-heading text-lg text-primary">{product.price == null ? t("product.askPrice") : `${product.price.toLocaleString()} ج.م`}</strong></div>
+          <div><span className="block text-xs text-muted-foreground">{t("product.stock")}</span><strong>{stock == null ? t("product.contactStock") : `${stock} ${t("product.pieces")}`}</strong></div>
+        </div>
+        <p className="text-xs text-muted-foreground">{t("product.minOrder")}: {min} {t("product.pieces")}</p>
+        {!unavailable && <div className="flex items-center justify-between gap-3">
+          <label htmlFor={`qty-${product.code}`} className="text-xs font-bold">{t("product.quantity")}</label>
+          <div className="flex h-9 items-center rounded-md border border-border">
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="تقليل الكمية" onClick={() => setQuantity(Math.max(min, safeQuantity - 1))} disabled={safeQuantity <= min}><Minus className="h-4 w-4" /></Button>
+            <input id={`qty-${product.code}`} type="number" min={min} max={stock ?? undefined} value={quantity} onChange={(e) => { const next = Number(e.target.value); setQuantity(Number.isFinite(next) ? next : min); }} onBlur={() => setQuantity(unavailable ? min : safeQuantity)} className="w-12 bg-transparent text-center text-sm outline-none" aria-label={t("product.quantity")} />
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="زيادة الكمية" onClick={() => setQuantity(safeQuantity + 1)} disabled={stock != null && safeQuantity >= stock}><Plus className="h-4 w-4" /></Button>
+          </div>
+        </div>}
+        <div className="flex items-center justify-between gap-2 pt-1">
+          {unavailable ? <span className="font-bold text-destructive">{t("product.outOfStock")}</span> : <Button asChild className="rounded-full"><a href={productWaLink(product, safeQuantity, selectedColor)} target="_blank" rel="noreferrer">{t("common.orderNow")}</a></Button>}
+          {!unavailable && <span className="flex items-center gap-1 text-xs font-medium text-primary"><BadgeCheck className="h-4 w-4" />{t("common.available")}</span>}
         </div>
       </div>
       <ImageLightbox
